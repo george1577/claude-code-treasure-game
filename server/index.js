@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const path = require('path');
 const db = require('./db');
 
 const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret';
@@ -77,6 +78,13 @@ app.post('/api/scores', requireAuth, (req, res) => {
     .get(req.user.sub, score);
   res.status(201).json(row);
 });
+
+// Serve built frontend in production
+if (process.env.NODE_ENV === 'production') {
+  const buildDir = path.join(__dirname, '../build');
+  app.use(express.static(buildDir));
+  app.get('*', (req, res) => res.sendFile(path.join(buildDir, 'index.html')));
+}
 
 const PORT = process.env.PORT ?? 3001;
 app.listen(PORT, () => console.log(`[server] listening on http://localhost:${PORT}`));
